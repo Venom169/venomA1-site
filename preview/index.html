@@ -75,7 +75,6 @@ header.scrolled{background:rgba(5,7,12,.82);backdrop-filter:blur(14px);border-co
 .hero-facts div{font-size:13px}
 .hero-facts strong{display:block;color:var(--hi);font-family:var(--mono);font-size:15px;font-weight:600;margin-bottom:2px}
 
-#priceBg{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:-1;opacity:.75}
 .hero-inner{position:relative;z-index:1}
 /* chart card */
 .chart-card{position:relative;border:1px solid var(--line-2);border-radius:20px;background:linear-gradient(180deg,var(--panel),#080B12);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.02) inset;overflow:hidden}
@@ -204,7 +203,6 @@ a.ind-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.25)}
 </head>
 <body>
 <div class="bg-glow" aria-hidden="true"></div>
-<canvas id="priceBg" aria-hidden="true"></canvas>
 
 <header id="top">
   <div class="wrap nav">
@@ -349,33 +347,6 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 document.getElementById('yr').textContent=new Date().getFullYear();
 
 
-// background: slow live gold candles (full site)
-(function(){
-  const c=document.getElementById('priceBg'); if(!c) return;
-  const x=c.getContext('2d'), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W,H,dpr,cs=[],step=22,t=0,v=0;
-  function mk(prev){ // one candle from a short random walk
-    const o=prev; let p=o,h=o,l=o;
-    for(let k=0;k<6;k++){v=v*0.8+(Math.random()-0.49)*5;v=Math.max(-9,Math.min(9,v));p+=v;
-      if(p<H*0.25)v+=1.2; if(p>H*0.8)v-=1.2; h=Math.min(h,p);l=Math.max(l,p)}
-    h-=Math.random()*4; l+=Math.random()*4; return {o,c:p,h,l};
-  }
-  function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
-    cs=[];let p=H*0.55;for(let i=0;i<=W/step+2;i++){const k=mk(p);cs.push(k);p=k.c}}
-  function draw(){
-    x.clearRect(0,0,W,H); const off=t*step, bw=step*0.5;
-    cs.forEach((k,i)=>{const cx=i*step-off+step/2, up=k.c<k.o; // y grows down: c<o means price up
-      const col=up?'rgba(34,197,94,':'rgba(244,63,94,', fade=Math.min(1,cx/(W*0.35));
-      x.strokeStyle=col+(0.34*fade)+')'; x.lineWidth=1; x.beginPath(); x.moveTo(cx,k.h); x.lineTo(cx,k.l); x.stroke();
-      x.fillStyle=col+(0.28*fade)+')'; const top=Math.min(k.o,k.c); x.fillRect(cx-bw/2,top,bw,Math.max(1.5,Math.abs(k.c-k.o)));
-    });
-    x.beginPath(); cs.forEach((k,i)=>{const cx=i*step-off+step/2; i?x.lineTo(cx,k.c):x.moveTo(cx,k.c)});
-    const g=x.createLinearGradient(0,0,W,0); g.addColorStop(0,'rgba(240,180,41,0)'); g.addColorStop(.4,'rgba(240,180,41,.25)'); g.addColorStop(1,'rgba(240,180,41,.45)');
-    x.strokeStyle=g; x.lineWidth=1.2; x.stroke();
-  }
-  function loop(){t+=0.012; if(t>=1){t-=1; cs.shift(); cs.push(mk(cs[cs.length-1].c))} draw(); requestAnimationFrame(loop)}
-  size(); addEventListener('resize',size); still?draw():loop();
-})();
 
 // hero chart: illustrative long setup (DOM -> breakout -> pullback fill -> TP)
 (function(){
