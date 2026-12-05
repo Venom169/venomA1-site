@@ -353,10 +353,10 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 (function(){
   const c=document.getElementById('priceBg'); if(!c) return;
   const x=c.getContext('2d'), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W,H,dpr,cs=[],step=16,t=0,v=0;
+  let W,H,dpr,cs=[],step=22,t=0,v=0;
   function mk(prev){ // one candle from a short random walk
     const o=prev; let p=o,h=o,l=o;
-    for(let k=0;k<6;k++){v=v*0.85+(Math.random()-0.49)*2.2;v=Math.max(-4,Math.min(4,v));p+=v;
+    for(let k=0;k<6;k++){v=v*0.8+(Math.random()-0.49)*5;v=Math.max(-9,Math.min(9,v));p+=v;
       if(p<H*0.25)v+=1.2; if(p>H*0.8)v-=1.2; h=Math.min(h,p);l=Math.max(l,p)}
     h-=Math.random()*4; l+=Math.random()*4; return {o,c:p,h,l};
   }
@@ -366,8 +366,8 @@ document.getElementById('yr').textContent=new Date().getFullYear();
     x.clearRect(0,0,W,H); const off=t*step, bw=step*0.5;
     cs.forEach((k,i)=>{const cx=i*step-off+step/2, up=k.c<k.o; // y grows down: c<o means price up
       const col=up?'rgba(34,197,94,':'rgba(244,63,94,', fade=Math.min(1,cx/(W*0.35));
-      x.strokeStyle=col+(0.28*fade)+')'; x.lineWidth=1; x.beginPath(); x.moveTo(cx,k.h); x.lineTo(cx,k.l); x.stroke();
-      x.fillStyle=col+(0.22*fade)+')'; const top=Math.min(k.o,k.c); x.fillRect(cx-bw/2,top,bw,Math.max(1.5,Math.abs(k.c-k.o)));
+      x.strokeStyle=col+(0.34*fade)+')'; x.lineWidth=1; x.beginPath(); x.moveTo(cx,k.h); x.lineTo(cx,k.l); x.stroke();
+      x.fillStyle=col+(0.28*fade)+')'; const top=Math.min(k.o,k.c); x.fillRect(cx-bw/2,top,bw,Math.max(1.5,Math.abs(k.c-k.o)));
     });
     x.beginPath(); cs.forEach((k,i)=>{const cx=i*step-off+step/2; i?x.lineTo(cx,k.c):x.moveTo(cx,k.c)});
     const g=x.createLinearGradient(0,0,W,0); g.addColorStop(0,'rgba(240,180,41,0)'); g.addColorStop(.4,'rgba(240,180,41,.25)'); g.addColorStop(1,'rgba(240,180,41,.45)');
