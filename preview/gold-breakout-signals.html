@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold Breakout Signals — VENOM | A1</title>
+<meta name="description" content="VENOM | A1 builds Pine Script indicators for gold traders on TradingView. Home of Gold Breakout Signals.">
+<meta property="og:title" content="VENOM | A1 — Algorithmic Gold Indicators">
+<meta property="og:description" content="Pine Script indicators for gold traders on TradingView. Home of Gold Breakout Signals.">
+<meta property="og:image" content="../assets/logo-badge.png">
+<meta name="theme-color" content="#05070C">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05070C; --bg-2:#0A0E17; --panel:#0D121D; --panel-2:#111827;
+  --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.12);
+  --hi:#F3F6FB; --mid:#A3ACBD; --low:#667085;
+  --blue:#2EA8FF; --blue-soft:rgba(46,168,255,.12);
+  --gold:#F0B429; --gold-soft:rgba(240,180,41,.12);
+  --green:#22C55E; --red:#F43F5E;
+  --sans:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --w:1160px; --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--mid);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
+h1,h2,h3{color:var(--hi);letter-spacing:-.02em;line-height:1.12;font-weight:700}
+h1{font-size:clamp(38px,5.6vw,64px);letter-spacing:-.035em}
+h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.03em}
+h3{font-size:19px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.gold{color:var(--gold)}
+.muted{color:var(--low)}
+
+/* background */
+.bg-glow{position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(900px 500px at 78% -8%,rgba(46,168,255,.13),transparent 60%),
+             radial-gradient(700px 420px at 8% 12%,rgba(240,180,41,.06),transparent 60%)}
+.grid-bg{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+
+/* nav */
+header{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+header.scrolled{background:rgba(5,7,12,.82);backdrop-filter:blur(14px);border-color:var(--line)}
+.nav{height:72px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;color:var(--hi);font-weight:700;letter-spacing:.02em}
+.brand img{width:34px;height:34px;object-fit:contain}
+.brand span{color:var(--blue)}
+.nav-links{display:flex;gap:34px;font-size:14px}
+.nav-links a:hover{color:var(--hi)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--hi);color:#05070C}
+.btn-primary:hover{box-shadow:0 8px 30px rgba(255,255,255,.12)}
+.btn-ghost{border:1px solid var(--line-2);color:var(--hi)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.03)}
+.menu-btn{display:none;background:none;border:1px solid var(--line-2);color:var(--hi);border-radius:8px;width:40px;height:40px;font-size:18px}
+
+/* hero */
+.hero{position:relative;padding:150px 0 90px}
+.hero-inner{display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border:1px solid var(--line-2);border-radius:99px;font-size:13px;color:var(--mid);background:rgba(255,255,255,.02)}
+.pill b{font-family:var(--mono);font-size:11px;font-weight:600;color:#05070C;background:var(--gold);padding:2px 8px;border-radius:99px;letter-spacing:.04em}
+.hero h1{margin:22px 0 20px}
+.hero p.lead{font-size:18px;max-width:520px}
+.hero-actions{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.hero-facts{display:flex;gap:30px;margin-top:44px;padding-top:26px;border-top:1px solid var(--line);flex-wrap:wrap}
+.hero-facts div{font-size:13px}
+.hero-facts strong{display:block;color:var(--hi);font-family:var(--mono);font-size:15px;font-weight:600;margin-bottom:2px}
+
+/* chart card */
+.chart-card{position:relative;border:1px solid var(--line-2);border-radius:20px;background:linear-gradient(180deg,var(--panel),#080B12);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.02) inset;overflow:hidden}
+.chart-top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px}
+.chart-top .sym{color:var(--hi)}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:#222a38;display:block}
+.chart-card svg{display:block;width:100%;height:auto}
+.float-tag{position:absolute;font-family:var(--mono);font-size:11px;padding:7px 11px;border-radius:9px;background:rgba(13,18,29,.92);border:1px solid var(--line-2);color:var(--hi);backdrop-filter:blur(6px)}
+.float-tag em{font-style:normal;color:var(--green)}
+.ft-1{left:16px;top:58px}
+
+/* sections */
+section{position:relative;padding:110px 0}
+.sec-head{max-width:640px;margin-bottom:56px}
+.sec-head h2{margin:14px 0 14px}
+.divider{border-top:1px solid var(--line)}
+
+/* strip */
+.strip{padding:30px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.01)}
+.strip-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--low)}
+.strip-row span::before{content:"◆";color:var(--blue);margin-right:10px;font-size:9px;vertical-align:2px}
+
+/* product */
+.product{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:start}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}
+.badge{font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:7px;border:1px solid var(--line-2);color:var(--mid)}
+.badge.g{color:var(--gold);border-color:rgba(240,180,41,.35);background:var(--gold-soft)}
+.badge.b{color:var(--blue);border-color:rgba(46,168,255,.35);background:var(--blue-soft)}
+.feat-list{list-style:none;margin-top:28px;display:grid;gap:14px}
+.feat-list li{display:flex;gap:14px;align-items:flex-start;font-size:15px}
+.feat-list li i{flex:0 0 22px;height:22px;border-radius:6px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-style:normal;font-size:12px;margin-top:2px}
+.feat-list b{color:var(--hi);font-weight:600}
+.shots{display:grid;gap:18px}
+.shot{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--panel)}
+.shot img{width:100%;aspect-ratio:1281/556;object-fit:cover;background:#0b0f18}
+.shot figcaption{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;font-size:13px;border-top:1px solid var(--line)}
+.shot figcaption b{color:var(--hi);font-weight:600}
+
+/* modes */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.mode{padding:32px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--panel),transparent)}
+.mode .num{font-family:var(--mono);font-size:12px;color:var(--low)}
+.mode h3{margin:12px 0 10px;font-size:22px}
+.mode ul{list-style:none;margin-top:18px;display:grid;gap:9px;font-size:14px}
+.mode ul li::before{content:"→";color:var(--blue);margin-right:10px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.step{padding:30px 26px;border-right:1px solid var(--line);background:rgba(255,255,255,.01)}
+.step:last-child{border-right:none}
+.step .n{font-family:var(--mono);font-size:12px;color:var(--blue)}
+.step h3{margin:14px 0 10px;font-size:17px}
+.step p{font-size:14px}
+
+/* principles */
+.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{padding:30px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.card .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);margin-bottom:20px;font-size:18px}
+.card h3{margin-bottom:10px}
+.card p{font-size:14.5px}
+
+/* about */
+.about{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center;padding:44px;border:1px solid var(--line-2);border-radius:22px;background:radial-gradient(600px 300px at 0% 0%,rgba(46,168,255,.08),transparent 60%),var(--panel)}
+.about img{width:132px;height:132px;object-fit:contain}
+.about h2{font-size:32px;margin:10px 0 12px}
+.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+
+/* footer */
+footer{padding:56px 0 40px;border-top:1px solid var(--line);margin-top:40px}
+.foot{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-start}
+.foot p{font-size:13px;max-width:560px}
+.foot-links{display:flex;gap:22px;font-size:14px}
+.foot-links a:hover{color:var(--hi)}
+.copy{margin-top:34px;font-family:var(--mono);font-size:12px;color:var(--low)}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* chart animation */
+.cndl{opacity:0;animation:cin .5s ease forwards}
+@keyframes cin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lvl{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 1.2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.fade{opacity:0;animation:fadein .6s ease forwards}
+@keyframes fadein{to{opacity:1}}
+
+/* responsive */
+@media (max-width:980px){
+  .hero-inner,.product{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .step:nth-child(2){border-right:none}
+  .step:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .principles{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .nav-links,.nav .btn{display:none}
+  .menu-btn{display:block}
+  header.open .nav-links{display:flex;position:absolute;top:72px;left:0;right:0;flex-direction:column;gap:0;background:rgba(5,7,12,.97);border-bottom:1px solid var(--line)}
+  header.open .nav-links a{padding:16px 24px;border-top:1px solid var(--line)}
+  .hero{padding:120px 0 70px}
+  section{padding:80px 0}
+  .modes{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .step{border-right:none;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:none}
+  .about{grid-template-columns:1fr;padding:30px;gap:20px}
+  .about img{width:96px;height:96px}
+  .strip-row{justify-content:flex-start;gap:14px 26px}
+}
+</style>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header id="top">
+  <div class="wrap nav">
+    <a href="./" class="brand"><img src="../assets/logo-mark.png" alt="">VENOM <span>|</span> A1</a>
+    <nav class="nav-links">
+      <a href="./">← All indicators</a>
+      <a href="#indicator">Overview</a>
+      <a href="#how">How it works</a>
+    </nav>
+    <a href="https://www.tradingview.com/u/noor1627n/" target="_blank" rel="noopener" class="btn btn-ghost">TradingView Profile ↗</a>
+    <button class="menu-btn" aria-label="Menu" onclick="document.getElementById('top').classList.toggle('open')">☰</button>
+  </div>
+</header>
+
+<main>
+<!-- INDICATOR -->
+<section id="indicator" style="padding-top:140px">
+  <div class="wrap product">
+    <div class="reveal">
+      <span class="eyebrow">The Indicator</span>
+      <h2 style="margin-top:14px">Gold Breakout Signals</h2>
+      <div class="badges">
+        <span class="badge g">XAUUSD</span>
+        <span class="badge b">Pine Script v6</span>
+        <span class="badge">Protected · Free</span>
+      </div>
+      <p>A breakout-and-retracement signal tool that waits for a strong Dominant Candle, confirms the move with a range breakout, then builds a Fibonacci grid to plan the entry, stop loss and take profit. Every setup is followed to its result on the chart.</p>
+      <ul class="feat-list">
+        <li><i>✓</i><span><b>Two entry modes</b> — enter on the breakout, or wait for a pullback with a simulated limit order.</span></li>
+        <li><i>✓</i><span><b>Clear risk on chart</b> — entry, SL and TP with their distance in points, before you take the trade.</span></li>
+        <li><i>✓</i><span><b>Honest results</b> — when TP and SL fall in the same candle, 1-minute data decides. No data means it counts as SL.</span></li>
+        <li><i>✓</i><span><b>Built-in filters</b> — min/max distance and a daily stop limit.</span></li>
+        <li><i>✓</i><span><b>Alerts to your phone</b> — setup, entry, TP, SL and cancel messages.</span></li>
+      </ul>
+      <div class="hero-actions">
+        <a href="https://www.tradingview.com/u/noor1627n/#published-scripts" target="_blank" rel="noopener" class="btn btn-primary">View on TradingView ↗</a>
+      </div>
+    </div>
+    <div class="shots reveal">
+      <figure class="shot">
+        <img src="../assets/shot-retracement.webp" alt="Retracement Entry example on XAUUSD 15m" loading="lazy">
+        <figcaption><b>Retracement Entry</b><span class="muted">Limit filled in the Shallow Zone</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../assets/shot-breakout.webp" alt="Breakout Entry example on XAUUSD 15m" loading="lazy">
+        <figcaption><b>Breakout Entry</b><span class="muted">Entry at the breakout close</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<div class="wrap divider"></div>
+
+<!-- HOW -->
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">How it works</span>
+      <h2>From one candle to a managed trade.</h2>
+      <p>Each setup follows the same four steps, one setup at a time — so what you see on the chart is a real sequence of trades, not overlapping signals.</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><span class="n">01</span><h3>Dominant Candle</h3><p>A strong body against the recent average marks the Base of a potential move.</p></div>
+      <div class="step"><span class="n">02</span><h3>Breakout</h3><p>A close beyond the recent range confirms direction and defines the swing.</p></div>
+      <div class="step"><span class="n">03</span><h3>Fibonacci Grid</h3><p>Shallow, Mid and Deep zones are drawn from the breakout back to the Base.</p></div>
+      <div class="step"><span class="n">04</span><h3>Managed Trade</h3><p>Entry, SL and TP are tracked to the result, with alerts at every stage.</p></div>
+    </div>
+
+    <div class="modes reveal" style="margin-top:20px">
+      <div class="mode">
+        <span class="num">MODE A</span>
+        <h3>Breakout Entry</h3>
+        <p>Enters at the close of the breakout candle for earlier, more frequent trades.</p>
+        <ul><li>Optional prior-momentum filter</li><li>Entry, SL and TP drawn instantly</li></ul>
+      </div>
+      <div class="mode">
+        <span class="num">MODE B</span>
+        <h3>Retracement Entry</h3>
+        <p>Waits for price to pull back into a Fibonacci zone, like a broker limit order.</p>
+        <ul><li>Near edge, mid or far edge fills</li><li>Cancels if TP comes first or time runs out</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap divider"></div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a href="./" class="brand"><img src="../assets/logo-mark.png" alt="">VENOM <span>|</span> A1</a>
+      <div class="foot-links">
+        <a href="./">Home</a><a href="#how">How it works</a>
+      </div>
+    </div>
+    <p style="margin-top:28px;font-size:13px;max-width:720px">All tools are for educational and analytical purposes only and are not financial advice. Past results on historical data do not guarantee future performance. Trading involves risk.</p>
+    <div class="copy">© <span id="yr">2026</span> VENOM | A1</div>
+  </div>
+</footer>
+
+<script>
+// header + reveal
+const hd=document.getElementById('top');
+addEventListener('scroll',()=>hd.classList.toggle('scrolled',scrollY>10),{passive:true});
+document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>hd.classList.remove('open')));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+
+</script>
+</body>
+</html>

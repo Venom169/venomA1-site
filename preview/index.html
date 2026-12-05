@@ -150,6 +150,18 @@ footer{padding:56px 0 40px;border-top:1px solid var(--line);margin-top:40px}
 .foot-links a:hover{color:var(--hi)}
 .copy{margin-top:34px;font-family:var(--mono);font-size:12px;color:var(--low)}
 
+.ind-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.ind-card{display:flex;flex-direction:column;border:1px solid var(--line-2);border-radius:18px;overflow:hidden;background:var(--panel);transition:transform .2s,border-color .2s}
+a.ind-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.25)}
+.ind-card img{width:100%;aspect-ratio:1281/556;object-fit:cover;border-bottom:1px solid var(--line)}
+.ind-body{padding:24px 26px 28px}
+.ind-body h3{font-size:22px;margin-bottom:8px}
+.ind-body p{font-size:15px}
+.ind-link{display:inline-block;margin-top:18px;color:var(--hi);font-weight:600;font-size:14px}
+.soon{border-style:dashed}
+.soon-art{aspect-ratio:1281/556;display:grid;place-items:center;border-bottom:1px dashed var(--line-2);background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 12px,transparent 12px 24px)}
+.soon-art span{font-family:var(--mono);font-size:12px;color:var(--low);border:1px solid var(--line-2);padding:6px 12px;border-radius:99px}
+@media (max-width:760px){.ind-grid{grid-template-columns:1fr}}
 /* reveal */
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
@@ -195,8 +207,7 @@ footer{padding:56px 0 40px;border-top:1px solid var(--line);margin-top:40px}
   <div class="wrap nav">
     <a href="#" class="brand"><img src="../assets/logo-mark.png" alt="">VENOM <span>|</span> A1</a>
     <nav class="nav-links">
-      <a href="#indicator">Indicator</a>
-      <a href="#how">How it works</a>
+      <a href="#indicators">Indicators</a>
       <a href="#approach">Approach</a>
       <a href="#about">About</a>
     </nav>
@@ -211,16 +222,16 @@ footer{padding:56px 0 40px;border-top:1px solid var(--line);margin-top:40px}
   <div class="grid-bg" aria-hidden="true"></div>
   <div class="wrap hero-inner">
     <div>
-      <span class="pill"><b>NEW</b> Gold Breakout Signals for TradingView</span>
+      <a href="gold-breakout-signals.html" class="pill"><b>NEW</b> Gold Breakout Signals is live →</a>
       <h1>Precision tools for<br>trading <span class="gold">gold</span>.</h1>
-      <p class="lead">VENOM | A1 builds Pine Script indicators for XAUUSD — structured entries, clear risk levels, and results you can verify on your own chart.</p>
+      <p class="lead">VENOM | A1 is an independent developer of TradingView indicators for gold — structured entries, clear risk levels, and results you can verify on your own chart.</p>
       <div class="hero-actions">
-        <a href="#indicator" class="btn btn-primary">Explore the indicator →</a>
-        <a href="#how" class="btn btn-ghost">How it works</a>
+        <a href="#indicators" class="btn btn-primary">Browse indicators →</a>
+        <a href="#approach" class="btn btn-ghost">Our approach</a>
       </div>
       <div class="hero-facts">
         <div><strong>Pine Script v6</strong>Latest version</div>
-        <div><strong>XAUUSD · 15m</strong>Designed &amp; tested</div>
+        <div><strong>Gold first</strong>XAUUSD focus</div>
         <div><strong>On bar close</strong>No repainting</div>
       </div>
     </div>
@@ -235,83 +246,45 @@ footer{padding:56px 0 40px;border-top:1px solid var(--line);margin-top:40px}
 
 <div class="strip">
   <div class="wrap strip-row">
-    <span>Dominant candle detection</span>
-    <span>Range breakout</span>
-    <span>Fibonacci entry zones</span>
-    <span>1-minute intrabar check</span>
+    <span>Pine Script v6</span>
+    <span>Confirmed on bar close</span>
+    <span>Intrabar-verified results</span>
     <span>Mobile alerts</span>
+    <span>Built for XAUUSD</span>
   </div>
 </div>
 
-<!-- INDICATOR -->
-<section id="indicator">
-  <div class="wrap product">
-    <div class="reveal">
-      <span class="eyebrow">The Indicator</span>
-      <h2 style="margin-top:14px">Gold Breakout Signals</h2>
-      <div class="badges">
-        <span class="badge g">XAUUSD</span>
-        <span class="badge b">Pine Script v6</span>
-        <span class="badge">Protected · Free</span>
-      </div>
-      <p>A breakout-and-retracement signal tool that waits for a strong Dominant Candle, confirms the move with a range breakout, then builds a Fibonacci grid to plan the entry, stop loss and take profit. Every setup is followed to its result on the chart.</p>
-      <ul class="feat-list">
-        <li><i>✓</i><span><b>Two entry modes</b> — enter on the breakout, or wait for a pullback with a simulated limit order.</span></li>
-        <li><i>✓</i><span><b>Clear risk on chart</b> — entry, SL and TP with their distance in points, before you take the trade.</span></li>
-        <li><i>✓</i><span><b>Honest results</b> — when TP and SL fall in the same candle, 1-minute data decides. No data means it counts as SL.</span></li>
-        <li><i>✓</i><span><b>Built-in filters</b> — min/max distance and a daily stop limit.</span></li>
-        <li><i>✓</i><span><b>Alerts to your phone</b> — setup, entry, TP, SL and cancel messages.</span></li>
-      </ul>
-      <div class="hero-actions">
-        <a href="https://www.tradingview.com/u/noor1627n/#published-scripts" target="_blank" rel="noopener" class="btn btn-primary">View on TradingView ↗</a>
-      </div>
+<!-- INDICATORS -->
+<section id="indicators">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Indicators</span>
+      <h2>Published tools.</h2>
+      <p>Each indicator is built around one idea, tested on gold first, and explained in full on its own page.</p>
     </div>
-    <div class="shots reveal">
-      <figure class="shot">
-        <img src="../assets/shot-retracement.webp" alt="Retracement Entry example on XAUUSD 15m" loading="lazy">
-        <figcaption><b>Retracement Entry</b><span class="muted">Limit filled in the Shallow Zone</span></figcaption>
-      </figure>
-      <figure class="shot">
-        <img src="../assets/shot-breakout.webp" alt="Breakout Entry example on XAUUSD 15m" loading="lazy">
-        <figcaption><b>Breakout Entry</b><span class="muted">Entry at the breakout close</span></figcaption>
-      </figure>
+    <div class="ind-grid reveal">
+      <a href="gold-breakout-signals.html" class="ind-card">
+        <img src="../assets/shot-retracement.webp" alt="Gold Breakout Signals on XAUUSD 15m" loading="lazy">
+        <div class="ind-body">
+          <div class="badges" style="margin:0 0 14px"><span class="badge g">XAUUSD</span><span class="badge b">Pine v6</span><span class="badge">Protected · Free</span></div>
+          <h3>Gold Breakout Signals</h3>
+          <p>Dominant candle, range breakout and Fibonacci entry zones — with entry, SL and TP tracked to the result.</p>
+          <span class="ind-link">View details →</span>
+        </div>
+      </a>
+      <div class="ind-card soon">
+        <div class="soon-art" aria-hidden="true"><span>Next release</span></div>
+        <div class="ind-body">
+          <div class="badges" style="margin:0 0 14px"><span class="badge">In development</span></div>
+          <h3>Coming soon</h3>
+          <p>The next indicator is being built and tested. It will appear here when it is published on TradingView.</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <div class="wrap divider"></div>
-
-<!-- HOW -->
-<section id="how">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">How it works</span>
-      <h2>From one candle to a managed trade.</h2>
-      <p>Each setup follows the same four steps, one setup at a time — so what you see on the chart is a real sequence of trades, not overlapping signals.</p>
-    </div>
-    <div class="steps reveal">
-      <div class="step"><span class="n">01</span><h3>Dominant Candle</h3><p>A strong body against the recent average marks the Base of a potential move.</p></div>
-      <div class="step"><span class="n">02</span><h3>Breakout</h3><p>A close beyond the recent range confirms direction and defines the swing.</p></div>
-      <div class="step"><span class="n">03</span><h3>Fibonacci Grid</h3><p>Shallow, Mid and Deep zones are drawn from the breakout back to the Base.</p></div>
-      <div class="step"><span class="n">04</span><h3>Managed Trade</h3><p>Entry, SL and TP are tracked to the result, with alerts at every stage.</p></div>
-    </div>
-
-    <div class="modes reveal" style="margin-top:20px">
-      <div class="mode">
-        <span class="num">MODE A</span>
-        <h3>Breakout Entry</h3>
-        <p>Enters at the close of the breakout candle for earlier, more frequent trades.</p>
-        <ul><li>Optional prior-momentum filter</li><li>Entry, SL and TP drawn instantly</li></ul>
-      </div>
-      <div class="mode">
-        <span class="num">MODE B</span>
-        <h3>Retracement Entry</h3>
-        <p>Waits for price to pull back into a Fibonacci zone, like a broker limit order.</p>
-        <ul><li>Near edge, mid or far edge fills</li><li>Cancels if TP comes first or time runs out</li></ul>
-      </div>
-    </div>
-  </div>
-</section>
 
 <div class="wrap divider"></div>
 
@@ -338,7 +311,7 @@ footer{padding:56px 0 40px;border-top:1px solid var(--line);margin-top:40px}
       <div>
         <span class="eyebrow">About</span>
         <h2>VENOM | A1</h2>
-        <p>An independent Pine Script developer focused on algorithmic tools for gold. Indicators are published on TradingView under <b style="color:var(--hi)">noor1627n</b>.</p>
+        <p>An independent Pine Script developer building algorithmic tools for gold. Every indicator is published on TradingView under <b style="color:var(--hi)">noor1627n</b>.</p>
         <div class="links">
           <a href="https://www.tradingview.com/u/noor1627n/" target="_blank" rel="noopener" class="btn btn-ghost">TradingView ↗</a>
           <a href="https://x.com/venom1660" target="_blank" rel="noopener" class="btn btn-ghost">X · @venom1660 ↗</a>
@@ -355,7 +328,7 @@ footer{padding:56px 0 40px;border-top:1px solid var(--line);margin-top:40px}
     <div class="foot">
       <a href="#" class="brand"><img src="../assets/logo-mark.png" alt="">VENOM <span>|</span> A1</a>
       <div class="foot-links">
-        <a href="#indicator">Indicator</a><a href="#how">How it works</a><a href="#about">About</a>
+        <a href="#indicators">Indicators</a><a href="#approach">Approach</a><a href="#about">About</a>
       </div>
     </div>
     <p style="margin-top:28px;font-size:13px;max-width:720px">All tools are for educational and analytical purposes only and are not financial advice. Past results on historical data do not guarantee future performance. Trading involves risk.</p>
